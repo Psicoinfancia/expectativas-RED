@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que esperam de mim × O que eu quero</title>
+<style>
+:root {
+  --paper: #fffaf0;
+  --paper2: #fffdf7;
+  --ink: #4a302b;
+  --muted: #765e57;
+  --red: #c94f35;
+  --red-dark: #963728;
+  --coral: #ef7659;
+  --cream: #fff1c9;
+  --mint: #8ac9b8;
+  --line: #d9b8a5;
+  --shadow: 0 18px 45px rgba(62,34,25,.20);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: #6fc8b4 url("assets/imagem-01-029f125f393e.png") center / cover fixed no-repeat;
+}
+body::before {
+  content:"";
+  position: fixed; inset:0;
+  background: rgba(255,248,229,.18);
+  pointer-events:none;
+}
+button, textarea { font: inherit; }
+button { cursor:pointer; }
+
+.app {
+  width: min(1180px, calc(100% - 28px));
+  margin: 24px auto;
+  position: relative;
+}
+.screen {
+  display:none;
+  position:relative;
+  background: rgba(255,250,240,.95);
+  border: 3px solid rgba(109,65,47,.35);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+  overflow:hidden;
+}
+.screen.active { display:block; animation: appear .35s ease; }
+@keyframes appear { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:none } }
+
+.paper-top {
+  padding: 28px 34px 20px;
+  background:
+    radial-gradient(circle at 8% 20%, rgba(201,79,53,.12) 0 3px, transparent 4px),
+    radial-gradient(circle at 92% 32%, rgba(201,79,53,.12) 0 3px, transparent 4px),
+    var(--paper);
+  border-bottom: 2px dashed var(--line);
+}
+.kicker {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:7px 12px;
+  border-radius:999px;
+  background:#f6dccd;
+  color:var(--red-dark);
+  font-size:.78rem;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+h1 {
+  margin:10px 0 6px;
+  font-size:clamp(2rem, 4.4vw, 3.45rem);
+  line-height:.98;
+  letter-spacing:-.04em;
+  color:var(--red-dark);
+}
+.subtitle {
+  margin:0;
+  max-width:760px;
+  color:var(--muted);
+  font-size:1.02rem;
+  line-height:1.5;
+}
+.intro {
+  margin-top:18px;
+  padding:14px 16px;
+  border-left:5px solid var(--coral);
+  background:#fff2dc;
+  border-radius:0 14px 14px 0;
+  font-weight:700;
+}
+
+.columns {
+  position:relative;
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:18px;
+  padding:26px 30px 12px;
+}
+.column-head {
+  position:relative;
+  min-height:78px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:16px 20px;
+  border-radius:20px;
+  border:2px solid var(--line);
+  background:#fffdf8;
+  box-shadow:0 7px 0 rgba(112,70,52,.08);
+  z-index:2;
+}
+.column-head strong { font-size:1.08rem; }
+.column-head.left { background:#f8e3d5; }
+.column-head.right { background:#e1f1e9; }
+
+.panda-wrap {
+  position:absolute;
+  z-index:5;
+  left:50%;
+  top:2px;
+  transform:translateX(-50%);
+  width:190px;
+  height:170px;
+  pointer-events:none;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+}
+.panda {
+  width:205px;
+  height:auto;
+  filter: drop-shadow(0 8px 7px rgba(65,35,25,.22));
+  transform:translateY(-5px);
+}
+
+.rows {
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  padding:0 30px 28px;
+}
+.conflict-row {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  position:relative;
+}
+.field {
+  background:rgba(255,255,255,.76);
+  border:2px solid #e0c8b9;
+  border-radius:18px;
+  padding:12px;
+  transition:.2s ease;
+}
+.field:focus-within {
+  border-color:var(--coral);
+  box-shadow:0 0 0 4px rgba(239,118,89,.13);
+  transform:translateY(-1px);
+}
+textarea {
+  width:100%;
+  min-height:92px;
+  resize:vertical;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:var(--ink);
+  line-height:1.45;
+  font-size:1rem;
+}
+textarea::placeholder { color:#a58a7f; }
+.row-action {
+  grid-column:1 / -1;
+  display:flex;
+  justify-content:center;
+  margin-top:-5px;
+}
+.balance-btn, .primary {
+  border:0;
+  border-radius:999px;
+  padding:12px 19px;
+  font-weight:900;
+  color:#fff;
+  background:var(--red);
+  box-shadow:0 5px 0 var(--red-dark);
+  transition:.15s ease;
+}
+.balance-btn:hover, .primary:hover { transform:translateY(-2px); }
+.balance-btn:active, .primary:active { transform:translateY(3px); box-shadow:0 2px 0 var(--red-dark); }
+.balance-btn:disabled { opacity:.38; cursor:not-allowed; transform:none; }
+
+.tip {
+  padding:0 30px 28px;
+  color:var(--muted);
+  text-align:center;
+  font-size:.9rem;
+}
+
+.balance-screen { padding-bottom:30px; }
+.balance-header {
+  padding:26px 30px 10px;
+  text-align:center;
+}
+.balance-header h2 {
+  margin:8px 0 4px;
+  font-size:clamp(1.8rem,4vw,3rem);
+  color:var(--red-dark);
+}
+.balance-header p {
+  margin:0 auto;
+  color:var(--muted);
+  max-width:680px;
+  line-height:1.5;
+}
+.situation {
+  width:min(850px, calc(100% - 40px));
+  margin:20px auto 6px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+.expectation-card, .want-card {
+  border-radius:18px;
+  padding:15px 17px;
+  min-height:105px;
+  box-shadow:0 7px 0 rgba(112,70,52,.08);
+}
+.expectation-card { background:#f8e3d5; border:2px solid #e5bda9; }
+.want-card { background:#e1f1e9; border:2px solid #abd4c6; }
+.card-label {
+  display:block;
+  font-size:.78rem;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  margin-bottom:7px;
+}
+.card-text { line-height:1.45; }
+
+.balance-stage {
+  position:relative;
+  width:min(900px, calc(100% - 30px));
+  height:400px;
+  margin:18px auto 0;
+  overflow:hidden;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.balance-art {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  transition:opacity .75s ease, transform .75s ease;
+  filter:drop-shadow(0 9px 8px rgba(62,34,25,.10));
+}
+.balance-art.balanced-art { opacity:0; transform:scale(.985); }
+.balance-stage.balanced .unbalanced-art { opacity:0; transform:scale(.985); }
+.balance-stage.balanced .balanced-art { opacity:1; transform:scale(1); }
+.solution {
+  width:min(760px, calc(100% - 40px));
+  margin:2px auto 0;
+}
+.solution label {
+  display:block;
+  text-align:center;
+  font-weight:900;
+  color:var(--red-dark);
+  margin-bottom:9px;
+}
+#solutionText {
+  min-height:130px;
+  background:#fffdf7;
+  border:2px solid var(--line);
+  border-radius:18px;
+  padding:15px;
+  box-shadow:inset 0 2px 9px rgba(80,40,25,.05);
+}
+.actions {
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:15px;
+}
+.secondary {
+  border:2px solid var(--line);
+  border-radius:999px;
+  padding:10px 17px;
+  background:#fffdf7;
+  color:var(--ink);
+  font-weight:900;
+}
+.feedback {
+  display:none;
+  width:min(760px, calc(100% - 40px));
+  margin:16px auto 0;
+  padding:16px 18px;
+  border-radius:18px;
+  background:#e1f1e9;
+  border:2px solid #abd4c6;
+  text-align:center;
+  line-height:1.5;
+  font-weight:800;
+}
+.feedback.show { display:block; animation:appear .4s ease; }
+
+.footer-note {
+  padding:16px 30px 22px;
+  text-align:center;
+  font-size:.78rem;
+  color:#8e756b;
+}
+
+
+.brand-logo {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:10px 0 2px;
+}
+.brand-logo img {
+  width:150px;
+  height:auto;
+  display:block;
+}
+.title-with-characters {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) 185px;
+  align-items:center;
+  gap:16px;
+}
+.title-copy .subtitle { margin-bottom:0; }
+.header-characters {
+  width:185px;
+  max-height:200px;
+  object-fit:contain;
+  object-position:center;
+  display:block;
+  filter:drop-shadow(0 8px 8px rgba(62,34,25,.10));
+}
+
+@media (max-width: 820px) {
+  .title-with-characters { grid-template-columns:minmax(0, 1fr) 145px; gap:10px; }
+  .header-characters { width:145px; max-height:160px; }
+  .columns { padding:22px 16px 12px; gap:12px; }
+  .rows { padding:0 16px 24px; }
+  .column-head { min-height:94px; padding:13px; }
+  .conflict-row { gap:10px; }
+  .situation { width:calc(100% - 24px); }
+  .pan { width:150px; }
+  .balance-stage { height:320px; }
+}
+@media (max-width: 620px) {
+  .app { width:calc(100% - 12px); margin:7px auto; }
+  .paper-top { padding:20px 17px 17px; }
+  .columns { grid-template-columns:1fr 1fr; padding:17px 10px 8px; }
+  .rows { padding:0 10px 18px; gap:10px; }
+  .conflict-row { gap:8px; }
+  .field { padding:9px; }
+  textarea { min-height:105px; font-size:.93rem; }
+  .brand-logo { padding-top:7px; }
+  .brand-logo img { width:120px; }
+  .title-with-characters { grid-template-columns:1fr 92px; gap:8px; }
+  .header-characters { width:92px; max-height:105px; }
+  .column-head { font-size:.85rem; min-height:82px; }
+  .situation { grid-template-columns:1fr; }
+  .balance-stage { height:380px; }
+  .beam { top:170px; width:82%; }
+  .pan { width:135px; min-height:112px; font-size:.82rem; }
+  .pan.left { left:0; }
+  .pan.right { right:0; }
+}
+
+/* Ajustes finais de identidade visual e movimento */
+.balance-header { position:relative; padding-top:20px; }
+.activity-logo { display:flex; justify-content:center; align-items:center; min-height:62px; margin-bottom:2px; }
+.activity-logo img { width:132px; height:auto; display:block; }
+.balance-header .kicker { position:absolute; top:14px; right:18px; margin:0; font-size:.76rem; }
+.title-with-characters { align-items:center; }
+.header-characters { animation:charactersFloat 2.8s ease-in-out infinite; transform-origin:50% 90%; }
+@keyframes charactersFloat {
+  0%,100% { transform:translateY(0) rotate(0deg); }
+  35% { transform:translateY(-5px) rotate(-1deg); }
+  70% { transform:translateY(2px) rotate(1deg); }
+}
+.column-head { display:flex; align-items:center; justify-content:center; gap:9px; }
+.label-character { width:52px; height:48px; object-fit:contain; flex:0 0 auto; animation:miniCharacters 3s ease-in-out infinite; }
+.label-character.small { width:54px; height:46px; display:inline-block; vertical-align:middle; margin-right:7px; }
+.label-character.tiny { width:42px; height:34px; display:inline-block; vertical-align:middle; margin-right:6px; }
+.card-label, .pan-title { display:flex; align-items:center; justify-content:flex-start; gap:2px; }
+@keyframes miniCharacters {
+  0%,100% { transform:translateY(0); }
+  50% { transform:translateY(-3px); }
+}
+.print-actions { display:flex; justify-content:center; padding:8px 20px 28px; }
+.print-btn { border:0; border-radius:999px; padding:12px 22px; font-weight:900; color:#fff; background:var(--red); cursor:pointer; box-shadow:0 5px 0 rgba(112,70,52,.15); }
+.print-btn:hover { filter:brightness(.96); transform:translateY(-1px); }
+.print-area { display:none; }
+@media (max-width:620px) {
+  .balance-header .kicker { position:static; text-align:right; margin:-2px 0 4px; }
+  .activity-logo img { width:112px; }
+  .activity-logo { min-height:56px; }
+  .label-character { width:44px; height:40px; }
+  .label-character.small { width:48px; height:40px; }
+  .label-character.tiny { width:38px; height:30px; }
+}
+@media print {
+  @page { margin:12mm; }
+  body { background:#fff !important; }
+  body > .app { width:100%; margin:0; box-shadow:none; background:#fff; }
+  body > .app > .screen, body > .app > .print-actions { display:none !important; }
+  body > .app > .print-area { display:block !important; }
+  .print-area { color:#222; font-family:Arial,sans-serif; }
+  .print-area h1 { margin:0 0 6px; font-size:22px; }
+  .print-area h2 { margin:20px 0 8px; font-size:17px; }
+  .print-area .print-logo { display:block; width:110px; margin:0 auto 10px; }
+  .print-card { border:1px solid #bbb; border-radius:10px; padding:10px; margin:8px 0; break-inside:avoid; }
+  .print-label { font-weight:700; font-size:12px; margin-bottom:4px; }
+  .print-text { white-space:pre-wrap; min-height:22px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+<section id="step1" class="screen active">
+  <div class="paper-top">
+<div class="activity-logo" aria-label="Psicoinfância">
+  <img src="assets/imagem-02-0ec86e6cafe5.png" alt="Psicoinfância">
+</div>
+    <span class="kicker">atividade 1 · reflexão</span>
+    <div class="title-with-characters">
+      <div class="title-copy">
+        <h1>O que esperam de mim × O que eu quero</h1>
+        <p class="subtitle">Olhe para as situações do seu dia a dia e perceba onde as expectativas dos outros encontram os seus próprios desejos.</p>
+      </div>
+      <img class="header-characters" src="assets/imagem-03-20f798619298.png" alt="Personagens da atividade">
+    </div>
+    <div class="intro">Preencha cada linha com o que esperam de você e o que você realmente quer.</div>
+  </div>
+
+  <div class="columns">
+    <div class="column-head left"><img class="label-character" src="assets/imagem-04-6f29ae7119e0.png" alt="Personagens"><strong>O que esperam de mim</strong></div>
+    <div class="column-head right"><img class="label-character" src="assets/imagem-04-6f29ae7119e0.png" alt="Personagens"><strong>O que eu quero</strong></div>
+</div>
+
+  <div class="rows">
+    <div class="conflict-row" data-row="0">
+      <div class="field"><textarea class="expect" placeholder="Ex.: Minha mãe quer que eu estude mais..."></textarea></div>
+      <div class="field"><textarea class="want" placeholder="Ex.: Eu quero ter mais tempo para meus amigos..."></textarea></div>
+      <div class="row-action"><button class="balance-btn" disabled>Equilibrar essa situação</button></div>
+    </div>
+
+    <div class="conflict-row" data-row="1">
+      <div class="field"><textarea class="expect" placeholder="Outra expectativa que você percebe..."></textarea></div>
+      <div class="field"><textarea class="want" placeholder="O que você gostaria nessa situação..."></textarea></div>
+      <div class="row-action"><button class="balance-btn" disabled>Equilibrar essa situação</button></div>
+    </div>
+
+    <div class="conflict-row" data-row="2">
+      <div class="field"><textarea class="expect" placeholder="Mais uma situação de conflito..."></textarea></div>
+      <div class="field"><textarea class="want" placeholder="O que você realmente quer..."></textarea></div>
+      <div class="row-action"><button class="balance-btn" disabled>Equilibrar essa situação</button></div>
+    </div>
+  </div>
+
+  <div class="tip">Não existe resposta certa. A ideia é perceber os dois lados antes de pensar em uma saída.</div>
+</section>
+
+<section id="step2" class="screen balance-screen">
+  <div class="paper-top balance-header">
+    <div class="activity-logo" aria-label="Psicoinfância">
+      <img src="assets/imagem-02-0ec86e6cafe5.png" alt="Psicoinfância">
+    </div>
+    <span class="kicker">atividade 2 · negociação</span>
+    <h2>Será que precisa ser um ou outro?</h2>
+    <p>Uma situação pode ter mais de uma saída. Pense em uma alternativa que considere os dois pensamentos envolvidos, sem precisar escolher simplesmente um lado.</p>
+  </div>
+
+  <div class="situation">
+    <div class="expectation-card">
+      <span class="card-label"><img class="label-character small" src="assets/imagem-04-6f29ae7119e0.png" alt="Personagens">O que esperam de mim</span>
+      <div id="expectationText" class="card-text"></div>
+    </div>
+    <div class="want-card">
+      <span class="card-label"><img class="label-character small" src="assets/imagem-04-6f29ae7119e0.png" alt="Personagens">O que eu quero</span>
+      <div id="wantText" class="card-text"></div>
+    </div>
+  </div>
+
+  <div class="balance-stage" id="balanceStage" aria-label="Balança que começa desequilibrada e se equilibra após a solução">
+    <img class="balance-art unbalanced-art" src="assets/imagem-05-ff2f03db29d9.png" alt="Balança desequilibrada">
+    <img class="balance-art balanced-art" src="assets/imagem-06-8bdcb455a4a3.png" alt="Balança equilibrada">
+  </div>
+
+  <div class="solution">
+    <label for="solutionText">O que você pode fazer para equilibrar essa situação?</label>
+    <textarea id="solutionText" placeholder="Escreva uma solução possível..."></textarea>
+    <div class="actions">
+      <button id="balanceNow" class="primary">Equilibrar</button>
+      <button id="backBtn" class="secondary">← Voltar às situações</button>
+    </div>
+  </div>
+
+  <div id="feedback" class="feedback">
+    <strong>Nem sempre precisa ser um ou outro.</strong><br>
+    Podemos buscar uma solução que considere os dois lados.
+  </div>
+
+  <div class="footer-note">A solução é sua: negociar não significa ceder sempre, e sim encontrar alternativas que façam sentido para a situação.</div>
+</section>
+
+<div class="print-actions">
+  <button id="printAnswers" class="print-btn" type="button">Imprimir respostas</button>
+</div>
+
+<section id="printArea" class="print-area" aria-hidden="true"></section>
+
+</div>
+
+<script>
+const rows = [...document.querySelectorAll('.conflict-row')];
+const step1 = document.getElementById('step1');
+const step2 = document.getElementById('step2');
+const expectationText = document.getElementById('expectationText');
+const wantText = document.getElementById('wantText');
+const solutionText = document.getElementById('solutionText');
+const balanceStage = document.getElementById('balanceStage');
+const feedback = document.getElementById('feedback');
+let currentRow = null;
+
+function updateButton(row) {
+  const a = row.querySelector('.expect').value.trim();
+  const b = row.querySelector('.want').value.trim();
+  row.querySelector('.balance-btn').disabled = !(a && b);
+}
+
+rows.forEach(row => {
+  row.querySelectorAll('textarea').forEach(t => t.addEventListener('input', () => updateButton(row)));
+  row.querySelector('.balance-btn').addEventListener('click', () => {
+    const a = row.querySelector('.expect').value.trim();
+    const b = row.querySelector('.want').value.trim();
+    if (!a || !b) return;
+    currentRow = row;
+    expectationText.textContent = a;
+    wantText.textContent = b;
+    solutionText.value = '';
+    feedback.classList.remove('show');
+    balanceStage.classList.remove('balanced');
+    step1.classList.remove('active');
+    step2.classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+
+document.getElementById('balanceNow').addEventListener('click', () => {
+  if (!solutionText.value.trim()) {
+    solutionText.focus();
+    solutionText.placeholder = 'Antes de equilibrar, escreva sua própria ideia de solução.';
+    return;
+  }
+  balanceStage.classList.add('balanced');
+  feedback.classList.add('show');
+});
+
+document.getElementById('backBtn').addEventListener('click', () => {
+  step2.classList.remove('active');
+  step1.classList.add('active');
+  if (currentRow) {
+    currentRow.scrollIntoView({behavior:'smooth', block:'center'});
+  } else {
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+});
+
+document.querySelectorAll('textarea').forEach(t => {
+  t.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      const row = t.closest('.conflict-row');
+      if (row) row.querySelector('.balance-btn').click();
+    }
+  });
+});
+
+
+const printAnswers = document.getElementById('printAnswers');
+const printArea = document.getElementById('printArea');
+
+function escapePrint(value) {
+  return String(value || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+printAnswers.addEventListener('click', () => {
+  const items = rows.map((row, index) => {
+    const expect = row.querySelector('.expect').value.trim();
+    const want = row.querySelector('.want').value.trim();
+    return `
+      <div class="print-card">
+        <div class="print-label">Situação ${index + 1} — O que esperam de mim</div>
+        <div class="print-text">${escapePrint(expect) || 'Não preenchido.'}</div>
+        <div class="print-label" style="margin-top:9px">O que eu quero</div>
+        <div class="print-text">${escapePrint(want) || 'Não preenchido.'}</div>
+      </div>`;
+  }).join('');
+
+  const solution = solutionText.value.trim();
+  printArea.innerHTML = `
+    <img class="print-logo" src="assets/imagem-02-0ec86e6cafe5.png" alt="Psicoinfância">
+    <h1>Equilibrando Situações</h1>
+    <p>Respostas registradas na atividade.</p>
+    <h2>Atividade 1 — Reflexão</h2>
+    ${items}
+    <h2>Atividade 2 — Negociação</h2>
+    <div class="print-card">
+      <div class="print-label">O que esperam de mim</div>
+      <div class="print-text">${escapePrint(expectationText.textContent) || 'Não preenchido.'}</div>
+      <div class="print-label" style="margin-top:9px">O que eu quero</div>
+      <div class="print-text">${escapePrint(wantText.textContent) || 'Não preenchido.'}</div>
+      <div class="print-label" style="margin-top:9px">Minha solução para equilibrar a situação</div>
+      <div class="print-text">${escapePrint(solution) || 'Não preenchido.'}</div>
+    </div>`;
+
+  printArea.setAttribute('aria-hidden','false');
+
+  const restorePrintArea = () => printArea.setAttribute('aria-hidden','true');
+  window.addEventListener('afterprint', restorePrintArea, { once: true });
+
+  requestAnimationFrame(() => {
+    setTimeout(() => window.print(), 80);
+  });
+});
+</script>
+</body>
+</html>
